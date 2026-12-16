@@ -1,0 +1,17 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans;
+  }
+}
+
+/* Keep Leaflet controls below sticky modals/drawers */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}
