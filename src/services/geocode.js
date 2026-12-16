@@ -6,17 +6,6 @@ function normalizeAddressParts(addr = {}, displayName = '') {
     addr.postcode,
   ].filter(Boolean)
 
-  const village =
-    addr.village ||
-    addr.hamlet ||
-    addr.town ||
-    addr.suburb ||
-    addr.neighbourhood ||
-    addr.city_district ||
-    addr.city ||
-    addr.locality ||
-    ''
-
   const district =
     addr.state_district ||
     addr.county ||
@@ -25,11 +14,23 @@ function normalizeAddressParts(addr = {}, displayName = '') {
     addr.region ||
     ''
 
+  const village =
+    addr.village ||
+    addr.hamlet ||
+    addr.town ||
+    addr.suburb ||
+    addr.neighbourhood ||
+    addr.city_district ||
+    (addr.county && addr.county !== addr.state_district ? addr.county : '') ||
+    addr.city ||
+    addr.locality ||
+    ''
+
   const state = addr.state || addr.region || ''
 
   const address =
-    streetParts.join(', ') ||
     displayName ||
+    streetParts.join(', ') ||
     [village, district, state].filter(Boolean).join(', ')
 
   return {
@@ -40,12 +41,22 @@ function normalizeAddressParts(addr = {}, displayName = '') {
   }
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { ...options, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function fetchNominatim(latitude, longitude) {
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
     latitude,
   )}&lon=${encodeURIComponent(longitude)}&addressdetails=1&accept-language=en`
 
-  const response = await fetch(url, {
+  const response = await fetchWithTimeout(url, {
     headers: { Accept: 'application/json' },
   })
   if (!response.ok) {
@@ -67,7 +78,7 @@ async function fetchBigDataCloud(latitude, longitude) {
     latitude,
   )}&longitude=${encodeURIComponent(longitude)}&localityLanguage=en`
 
-  const response = await fetch(url)
+  const response = await fetchWithTimeout(url)
   if (!response.ok) {
     throw new Error(`BigDataCloud HTTP ${response.status}`)
   }
@@ -77,7 +88,7 @@ async function fetchBigDataCloud(latitude, longitude) {
     ? data.localityInfo.administrative
     : []
   const districtObj = adminList.find((item) => item.adminLevel === 5 || item.adminLevel === 6)
-  const district = districtObj?.name || data.city || locality
+  const district = (districtObj?.name || data.city || locality).replace(/\s+district$/i, '')
   const state = data.principalSubdivision || ''
   const address = [locality, district, state, data.countryName].filter(Boolean).join(', ')
 

@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export function useGeolocation({ onLocationCaptured } = {}) {
   const [status, setStatus] = useState('idle') // idle | requesting | granted | denied | unavailable | error
   const [permissionState, setPermissionState] = useState('prompt') // prompt | granted | denied
   const [coords, setCoords] = useState(null)
   const [error, setError] = useState(null)
+
+  const onLocationCapturedRef = useRef(onLocationCaptured)
+  onLocationCapturedRef.current = onLocationCaptured
+
+  const pendingPromiseRef = useRef(null)
 
   useEffect(() => {
     if (!navigator?.permissions?.query) return
@@ -25,11 +30,16 @@ export function useGeolocation({ onLocationCaptured } = {}) {
   }, [])
 
   const requestLocation = useCallback(() => {
-    return new Promise((resolve, reject) => {
+    if (pendingPromiseRef.current) {
+      return pendingPromiseRef.current
+    }
+
+    const promise = new Promise((resolve, reject) => {
       if (!('geolocation' in navigator)) {
         const msg = 'Geolocation is not supported by this browser.'
         setStatus('unavailable')
         setError(msg)
+        pendingPromiseRef.current = null
         reject(new Error(msg))
         return
       }
@@ -39,6 +49,7 @@ export function useGeolocation({ onLocationCaptured } = {}) {
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
+          pendingPromiseRef.current = null
           const captured = {
             latitude: Number(position.coords.latitude.toFixed(6)),
             longitude: Number(position.coords.longitude.toFixed(6)),
@@ -48,12 +59,13 @@ export function useGeolocation({ onLocationCaptured } = {}) {
           setCoords(captured)
           setStatus('granted')
           setPermissionState('granted')
-          if (onLocationCaptured) {
-            onLocationCaptured(captured)
+          if (onLocationCapturedRef.current) {
+            onLocationCapturedRef.current(captured)
           }
           resolve(captured)
         },
         (geoErr) => {
+          pendingPromiseRef.current = null
           let message = 'Unable to retrieve your current location.'
           if (geoErr.code === geoErr.PERMISSION_DENIED) {
             setStatus('denied')
@@ -79,7 +91,10 @@ export function useGeolocation({ onLocationCaptured } = {}) {
         },
       )
     })
-  }, [onLocationCaptured])
+
+    pendingPromiseRef.current = promise
+    return promise
+  }, [])
 
   return {
     status,
