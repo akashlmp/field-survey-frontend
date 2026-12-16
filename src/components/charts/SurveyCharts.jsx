@@ -21,7 +21,7 @@ export function SurveyCharts({ dailyTrend = [], districtBreakdown = [] }) {
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-slate-900">Survey Activity (Last 14 Days)</h3>
-          <p className="text-xs text-slate-500">Daily count of submitted farmer/customer surveys</p>
+          <p className="text-xs text-slate-500">Daily count of submitted surveys (IST — Asia/Kolkata)</p>
         </div>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">

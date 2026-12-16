@@ -5,7 +5,7 @@ import { EmptyState } from '../../components/common/EmptyState'
 import { Modal } from '../../components/common/Modal'
 import { MiniLocationMap } from '../../components/maps/MiniLocationMap'
 import { adminApi } from '../../services/api'
-import { formatCoords, formatDateTime } from '../../utils/formatters'
+import { formatCoords, formatDateTime, getTodayISTDate } from '../../utils/formatters'
 
 export function AdminSurveysPage() {
   const [surveys, setSurveys] = useState([])
@@ -104,8 +104,10 @@ export function AdminSurveysPage() {
             <input
               type="date"
               value={dateFrom}
+              max={getTodayISTDate()}
               onChange={(e) => setDateFrom(e.target.value)}
-              aria-label="Date from"
+              aria-label="Date from (IST)"
+              title="From date (IST - Asia/Kolkata)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
@@ -114,8 +116,10 @@ export function AdminSurveysPage() {
             <input
               type="date"
               value={dateTo}
+              max={getTodayISTDate()}
               onChange={(e) => setDateTo(e.target.value)}
-              aria-label="Date to"
+              aria-label="Date to (IST)"
+              title="To date (IST - Asia/Kolkata)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
@@ -159,7 +163,7 @@ export function AdminSurveysPage() {
                     <th className="px-5 py-3.5 font-semibold">Crop / Details</th>
                     <th className="px-5 py-3.5 font-semibold">Field Officer</th>
                     <th className="px-5 py-3.5 font-semibold">GPS</th>
-                    <th className="px-5 py-3.5 font-semibold">Date &amp; Time</th>
+                    <th className="px-5 py-3.5 font-semibold">Date &amp; Time (IST)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

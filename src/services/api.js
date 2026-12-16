@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getTodayISTDate } from '../utils/formatters'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
@@ -61,7 +62,7 @@ export const adminApi = {
     const url = window.URL.createObjectURL(new Blob([response.data]))
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', `field_surveys_${new Date().toISOString().slice(0, 10)}.csv`)
+    link.setAttribute('download', `field_surveys_${getTodayISTDate()}_IST.csv`)
     document.body.appendChild(link)
     link.click()
     link.remove()

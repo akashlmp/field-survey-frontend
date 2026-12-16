@@ -26,6 +26,15 @@ function HomeRedirect() {
   return <Navigate to={user.role === 'admin' ? '/admin' : '/officer'} replace />
 }
 
+function PublicOnlyRoute({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <FullPageLoader />
+  if (user && (user.role === 'admin' || user.status === 'approved')) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/officer'} replace />
+  }
+  return children
+}
+
 function ProtectedRoute({ allowedRole, children }) {
   const { user, loading } = useAuth()
   if (loading) return <FullPageLoader />
@@ -45,8 +54,22 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <LoginPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PublicOnlyRoute>
+                <SignupPage />
+              </PublicOnlyRoute>
+            }
+          />
 
           {/* Field Officer Routes */}
           <Route

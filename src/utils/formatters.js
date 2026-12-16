@@ -1,14 +1,28 @@
+export const IST_TIMEZONE = 'Asia/Kolkata'
+
 export function formatDateTime(value) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat(undefined, {
+  const formatted = new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST_TIMEZONE,
     year: 'numeric',
     month: 'short',
-    day: 'numeric',
+    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: true,
   }).format(date)
+  return `${formatted} IST`
+}
+
+export function getTodayISTDate() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: IST_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
 }
 
 export function formatRelativeTime(value) {

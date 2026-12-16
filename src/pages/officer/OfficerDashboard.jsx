@@ -49,7 +49,9 @@ export function OfficerDashboard() {
           longitude: captured.longitude,
           accuracy_meters: captured.accuracy,
         })
-        setGpsSyncedMsg('Live GPS location synced to headquarters.')
+        setGpsSyncedMsg(
+          `Live GPS location synced to headquarters at ${formatDateTime(new Date().toISOString())}.`,
+        )
         await loadActivity()
       } catch {
         // Error surfaced if needed
@@ -138,7 +140,7 @@ export function OfficerDashboard() {
           <StatCard
             title="Surveys Today"
             value={loading ? '—' : summary?.surveys_today ?? 0}
-            subtitle="Submitted since midnight UTC"
+            subtitle="Submitted since midnight IST (Asia/Kolkata)"
             icon={ClipboardCheck}
             accent="emerald"
           />
