@@ -1,7 +1,12 @@
 import { useEffect, useMemo } from 'react'
 import L from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
-import { formatCoords, formatDateTime, formatRelativeTime } from '../../utils/formatters'
+import {
+  formatCoords,
+  formatDateTime,
+  formatRelativeTime,
+  getGoogleMapsUrl,
+} from '../../utils/formatters'
 
 function createPinIcon(color, label) {
   return L.divIcon({
@@ -97,6 +102,14 @@ export function SurveyMap({
                     {formatCoords(survey.latitude, survey.longitude)}
                   </p>
                   <p className="text-[11px] text-slate-500">{formatDateTime(survey.surveyed_at)}</p>
+                  <a
+                    href={getGoogleMapsUrl(survey.latitude, survey.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block font-semibold text-sky-600 hover:underline"
+                  >
+                    Open in Google Maps &rarr;
+                  </a>
                 </div>
               </Popup>
             </Marker>

@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ClipboardList, Download, Loader2, MapPin, Search } from 'lucide-react'
+import { ClipboardList, Download, ExternalLink, Loader2, MapPin, Search } from 'lucide-react'
 import { AppShell } from '../../components/layout/AppShell'
 import { EmptyState } from '../../components/common/EmptyState'
 import { Modal } from '../../components/common/Modal'
 import { MiniLocationMap } from '../../components/maps/MiniLocationMap'
 import { adminApi } from '../../services/api'
-import { formatCoords, formatDateTime, getTodayISTDate } from '../../utils/formatters'
+import {
+  formatCoords,
+  formatDateTime,
+  getGoogleMapsUrl,
+  getTodayISTDate,
+} from '../../utils/formatters'
 
 export function AdminSurveysPage() {
   const [surveys, setSurveys] = useState([])
@@ -192,10 +197,22 @@ export function AdminSurveysPage() {
                         <p className="text-slate-400">{survey.officer_phone}</p>
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs text-emerald-700">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" />
-                          {formatCoords(survey.latitude, survey.longitude)}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5" />
+                            {formatCoords(survey.latitude, survey.longitude)}
+                          </span>
+                          <a
+                            href={getGoogleMapsUrl(survey.latitude, survey.longitude)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-sky-600 hover:text-sky-700 hover:underline"
+                          >
+                            Google Maps
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
                       </td>
                       <td className="px-5 py-3.5 text-xs text-slate-500">
                         {formatDateTime(survey.surveyed_at)}
@@ -248,6 +265,15 @@ export function AdminSurveysPage() {
                 <p className="font-mono text-xs text-slate-900">
                   {formatCoords(selected.latitude, selected.longitude)}
                 </p>
+                <a
+                  href={getGoogleMapsUrl(selected.latitude, selected.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-100"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-500">Surveyed At</p>

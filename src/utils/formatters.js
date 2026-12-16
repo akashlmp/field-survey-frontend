@@ -41,6 +41,11 @@ export function formatCoords(lat, lng) {
   return `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`
 }
 
+export function getGoogleMapsUrl(lat, lng) {
+  if (lat === null || lat === undefined || lng === null || lng === undefined) return null
+  return `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`
+}
+
 export const ACTION_META = {
   signup: { label: 'Registered', tone: 'bg-sky-50 text-sky-700 border-sky-200' },
   login: { label: 'Signed In', tone: 'bg-slate-100 text-slate-700 border-slate-200' },
